@@ -1,0 +1,331 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>مختبر الكيمياء المصغّر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* layout: lab tiled wall, black epoxy bench for every simulation, reagent-label cards */
+:root{--wall:#e8eeec;--tile:#d8e1de;--card:#fbfdfc;--ink:#15262a;--mute:#54696d;--line:#c3d0cd;--pink:#b8246f;--bench:#1d2528;--bench2:#2b363a;--on:#e9f1f0;--glass:#a9c9d2;--warn:#a85b00;
+--ar:'IBM Plex Sans Arabic',Tahoma,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--wall:#10181a;--tile:#172225;--card:#1a2528;--ink:#e6efee;--mute:#9db2b4;--line:#2e3f43;--pink:#f06aae;--bench:#080c0d;--bench2:#162023;--warn:#f0ad55;color-scheme:dark}}
+:root[data-theme=dark]{--wall:#10181a;--tile:#172225;--card:#1a2528;--ink:#e6efee;--mute:#9db2b4;--line:#2e3f43;--pink:#f06aae;--bench:#080c0d;--bench2:#162023;--warn:#f0ad55;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--wall) linear-gradient(var(--tile) 1px,transparent 1px) 0 0/48px 48px;color:var(--ink);font:15px/1.75 var(--ar);direction:rtl;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.wrap{max-width:1080px;margin:auto}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+.brand{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:4px 12px;border-radius:4px;color:var(--mute);text-decoration:none}
+nav a.on{background:var(--ink);color:var(--wall)}
+h1{font-size:28px;margin:10px 0 4px;line-height:1.35;text-wrap:balance}
+h2{font-size:19px;margin:28px 0 10px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 8px}.mute{color:var(--mute)}
+bdi,.m{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+a.card{text-decoration:none;color:inherit}a.card:hover{border-color:var(--pink)}
+.tag{font:600 12px var(--mono);color:var(--pink)}
+.bench{background:var(--bench);color:var(--on);border-radius:8px;padding:14px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.bench svg{width:100%;height:auto;max-height:460px;direction:ltr}
+.panel{background:var(--bench2);border-radius:6px;padding:12px;min-width:0}
+button,select,input{font:500 14px var(--ar);border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+button{cursor:pointer}button.go{background:var(--pink);border-color:var(--pink);color:var(--card);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px;align-items:center}
+.lcd{font:600 26px var(--mono);direction:ltr;background:#0b1512;color:#7dffb8;border-radius:5px;padding:6px 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lcd small{font-size:12px;opacity:.7;align-self:center}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ffffff22;padding:4px 6px;text-align:start}
+.card td,.card th{border-color:var(--line)}
+.info{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ol,ul{margin:0;padding-inline-start:20px}li{margin-bottom:5px}
+.eq{font:600 14px var(--mono);direction:ltr;text-align:left;background:var(--wall);border-radius:4px;padding:6px 10px;margin:6px 0;overflow-x:auto}
+.safe{color:var(--warn);font-weight:500}
+.ptwrap{overflow-x:auto;direction:ltr}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(44px,1fr));gap:3px;min-width:850px}
+.el{padding:2px;border:1px solid var(--line);border-radius:3px;font:600 15px var(--mono);line-height:1.2;color:var(--ink);background:color-mix(in srgb,var(--c) 28%,var(--card))}
+.el small{display:block;font-size:9px;opacity:.7}.el.dim{opacity:.18}.el.sel{outline:2px solid var(--pink)}
+.bottle{display:flex;gap:12px}.bottle svg,.gw svg{flex:none}
+footer{margin-top:32px;font-size:13px;color:var(--mute)}
+@media(max-width:760px){.bench{grid-template-columns:minmax(0,1fr)}h1{font-size:23px}.info{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<header><a class="brand" href="#home">مختبر الكيمياء المصغّر</a>
+<nav id="nav"><a href="#home">التجارب</a><a href="#chemicals">المواد</a><a href="#glassware">الزجاجيات والأجهزة</a><a href="#elements">العناصر</a><a href="#safety">السلامة</a></nav></header>
+<main id="main"></main>
+<footer>محاكاة تعليمية. القيم تقريبية، واعتمد على مانيوال مختبرك للكميات والخطوات الرسمية.</footer>
+</div>
+<script>
+/* كل المحتوى هنا: هذا الملف هو اللي بتستبدله قاعدة البيانات لاحقاً */
+const EXPERIMENTS=[
+{id:'vanthoff',code:'FREEZING POINT',title:'معامل فانت هوف وانخفاض درجة التجمد',en:"Van 't Hoff factor by freezing point depression",
+ about:'لما تذوّب مادة بالمي، المحلول بيتجمد على درجة أقل من صفر. مقدار الانخفاض بيعتمد على عدد الجسيمات الذائبة، مش على نوعها.',
+ keys:['الخاصية تجمعية (colligative): بتعتمد على عدد الجسيمات.','السكروز ما بيتأين، فـ i ≈ 1. الملح NaCl بيتفكك لأيونين، فـ i قريب من 2 بس أقل بسبب ion pairing.','انتبه للـ supercooling: الحرارة بتنزل تحت نقطة التجمد وبعدين بترتفع فجأة. نقطة التجمد هي القيمة بعد الارتفاع.'],
+ happens:'جزيئات المي بدها تترتب بشبكة بلورية (ثلج). جسيمات المذاب بتعترض طريقها، فلازم طاقة حركية أقل (حرارة أوطى) حتى يتكوّن الثلج.',
+ eq:['ΔTf = Tf(water) − Tf(solution)','ΔTf = i · Kf · m      Kf(water) = 1.86 °C·kg/mol'],
+ steps:['حضّر حمام ثلج مع ملح صخري (حوالي −12 °C).','قِس نقطة تجمد المي المقطر أولاً كمرجع.','ذوّب المذاب في 100 g مي وحرّك باستمرار أثناء التبريد.','سجّل الحرارة كل فترة وارسم منحنى التبريد.','احسب i من المعادلة.'],
+ tools:['أنبوب اختبار كبير','بيكر (حمام ثلج)','ميزان حرارة رقمي','ساق تحريك','ميزان'],chems:['H2O','NaCl','C12H22O11'],safety:'الحمام الثلجي الملحي ممكن يسبب لسعة برد.'},
+{id:'vapor',code:'ΔHvap',title:'حرارة تبخر الماء',en:'Heat of vaporization of water',
+ about:'بنحط بيكرين على نفس الهوت بليت: واحد فيه 5 g مي لحد ما يتبخر كله، وواحد فيه 100 g بنقيس ارتفاع حرارته. الثاني بيشتغل كعدّاد للحرارة اللي أعطاها السخان.',
+ keys:['الافتراض: البيكرين بياخدوا نفس كمية الحرارة.','q بنحسبها من البيكر الكبير، و n من مي البيكر الصغير.','القيمة النظرية 40.7 kJ/mol، وغالباً بتطلع أعلى: جزء من q راح لتسخين الـ 5 g لحد 100 °C، والتسخين على الهوت بليت مش متساوي تماماً.'],
+ happens:'الحرارة أولاً بترفع حرارة المي لحد 100 °C. بعدها الحرارة ما بترتفع، لأن كل الطاقة بتروح لكسر الروابط الهيدروجينية وتحويل السائل لبخار.',
+ eq:['q = m · c · ΔT      (100 g beaker, c = 4.184 J/g·°C)','n = 5.00 g / 18.02 g/mol','ΔHvap = q / n'],
+ steps:['زِن 5.00 g و 100.0 g مي في بيكرين.','سجّل Ti للبيكر الكبير.','ضع البيكرين معاً على الهوت بليت.','لما يتبخر مي البيكر الصغير كله، ارفع البيكرين وحرّك الكبير وسجّل Tf.'],
+ tools:['بيكرين','هوت بليت','ميزان حرارة','ميزان','ماسك بيكر'],chems:['H2O'],safety:'لا تترك البيكر الفاضي على السخان، ممكن يتشقق.'},
+{id:'formation',code:'HESS',title:'حرارة تكوين أكسيد المغنيسيوم',en:'Heat of formation of MgO (Hess’s law)',
+ about:'حرق Mg وقياس حرارته مباشرة صعب. فبنقيس تفاعلين سهلين بمسعر كوب القهوة، وبنجمعهم مع تكوين المي حسب قانون هس.',
+ keys:['المسعر على ضغط ثابت، فـ q للتفاعل = ΔH.','q للمحلول موجبة، و q للتفاعل سالبة.','لازم تقلب تفاعل MgO (بتغيّر إشارة ΔH) عشان تطلع المعادلة المطلوبة.','HCl فائض، فالمادة المحددة هي Mg أو MgO.'],
+ happens:'المغنيسيوم بيذوب بالحمض وبيطلّع فقاعات H₂ والمحلول بيسخن. أكسيد المغنيسيوم بيذوب بدون غاز وبيسخّن المحلول كمان.',
+ eq:['(1) Mg + 2HCl → MgCl2 + H2          ΔH1','(2) MgO + 2HCl → MgCl2 + H2O        ΔH2','(3) H2 + ½O2 → H2O(l)      ΔH3 = −285.8','ΔHf(MgO) = ΔH1 − ΔH2 + ΔH3','q(soln) = m·c·ΔT      ΔH = −q / n'],
+ steps:['ضع 100.0 mL من HCl تركيزه 1.0 M بالمسعر وسجّل Ti.','أضف المادة الصلبة الموزونة، سكّر الغطا وحرّك.','سجّل أعلى حرارة Tf.','نظّف المسعر وكرر للتفاعل الثاني.'],
+ tools:['مسعر كوب القهوة','ميزان حرارة','مخبار مدرج','ميزان','زجاجة ساعة'],chems:['Mg','MgO','HCl'],safety:'غاز H₂ قابل للاشتعال: ممنوع أي لهب قريب. HCl مخرّش.'},
+{id:'titration',code:'TITRATION',title:'معايرة حمض بقاعدة',en:'Strong acid – strong base titration',
+ about:'بنعرف تركيز حمض مجهول بإضافة قاعدة معروفة التركيز نقطة نقطة لحد ما يتغيّر لون الكاشف.',
+ keys:['نقطة التكافؤ: مولات القاعدة = مولات الحمض.','نقطة النهاية: تغيّر لون الكاشف، وهي وردي فاتح ثابت 30 ثانية.','قرب النهاية أضف نقطة نقطة، لأن الـ pH بيقفز فجأة.','اقرأ البيوريت من أسفل المينيسكس.'],
+ happens:'كل OH⁻ نازل من البيوريت بيتّحد مع H⁺ ويكوّن مي. لما يخلص الـ H⁺، أول زيادة من OH⁻ بتحوّل الفينولفثالين لوردي.',
+ eq:['HCl + NaOH → NaCl + H2O','M(acid) · V(acid) = M(base) · V(base)'],
+ steps:['اشطف البيوريت بمحلول NaOH واملأه للصفر.','اسحب 25.00 mL حمض بالماصة إلى دورق مخروطي.','أضف 2–3 قطرات فينولفثالين.','عاير مع التحريك لحد الوردي الفاتح.','احسب تركيز الحمض.'],
+ tools:['بيوريت وحامل','دورق مخروطي','ماصة حجمية','ورقة بيضاء'],chems:['HCl','NaOH','C20H14O4'],safety:'البس نظارات. NaOH خطير على العيون.'},
+{id:'flame',code:'FLAME TEST',title:'اختبار اللهب',en:'Flame test for metal ions',
+ about:'كل أيون فلز بيعطي لون مميز للهب، فبنقدر نتعرف عليه.',
+ keys:['اللون من انتقالات الإلكترونات، وكل عنصر إله طاقات خاصة.','الصوديوم قوي جداً وبيغطي على غيره. الزجاج الأزرق (cobalt) بيحجبه عشان تشوف البوتاسيوم.','نظّف السلك بالـ HCl بين كل عينة والثانية.'],
+ happens:'حرارة اللهب بترفع إلكترون لمستوى طاقة أعلى. لما يرجع لمستواه بيطلّع الفرق على شكل ضوء، وطوله الموجي هو اللون.',
+ eq:['ΔE = h·c / λ'],
+ steps:['نظّف سلك النيكروم بالـ HCl وسخّنه لحد ما ما يعطي لون.','اغمسه بالعينة.','ضعه عند حافة اللهب الأزرق وسجّل اللون.'],
+ tools:['موقد بنسن','سلك نيكروم','زجاج كوبالت'],chems:['NaCl','KCl','CuSO4','HCl'],safety:'اربط الشعر وابعد المواد القابلة للاشتعال.'}
+];
+/* [formula, english, عربي, molar mass, لون المادة, شكلها, الخطر, الاستخدام] */
+const CHEMICALS=[
+['H2O','Distilled water','ماء مقطر','18.02','#bfe3f2','سائل','آمن','المذيب الأساسي والشطف'],
+['HCl','Hydrochloric acid','حمض الهيدروكلوريك','36.46','#dcecef','محلول','مخرّش / أكّال','معايرات وإذابة الفلزات'],
+['H2SO4','Sulfuric acid','حمض الكبريتيك','98.08','#e6e8d8','سائل زيتي','أكّال جداً. الحمض على المي وليس العكس','حمض قوي ومجفف'],
+['HNO3','Nitric acid','حمض النيتريك','63.01','#eee3a8','محلول','أكّال ومؤكسد','إذابة الفلزات'],
+['CH3COOH','Acetic acid','حمض الأسيتيك','60.05','#e3eef0','سائل','مخرّش، رائحة نفاذة','حمض ضعيف ومحاليل منظمة'],
+['NaOH','Sodium hydroxide','هيدروكسيد الصوديوم','40.00','#f2f4f4','حبيبات بيضاء','أكّال، خطر على العيون','القاعدة القياسية بالمعايرة'],
+['NH3','Ammonia solution','محلول الأمونيا','17.03','#dbe9f4','محلول','مخرّش، استخدم الهود','قاعدة ضعيفة ومعقدات'],
+['NaCl','Sodium chloride','كلوريد الصوديوم','58.44','#ffffff','بلورات بيضاء','آمن','إلكتروليت'],
+['KCl','Potassium chloride','كلوريد البوتاسيوم','74.55','#fbfbfb','بلورات بيضاء','منخفض','إلكتروليت واختبار اللهب'],
+['C12H22O11','Sucrose','سكروز','342.30','#fdfaf0','بلورات','آمن','مذاب غير متأين'],
+['CuSO4','Copper(II) sulfate (anhydrous)','كبريتات النحاس','159.61','#2f86d6','بلورات (المائية زرقاء)','ضار وسام للأحياء المائية','لهب أخضر وكاشف ماء'],
+['AgNO3','Silver nitrate','نترات الفضة','169.87','#d9d9de','بلورات','أكّال ويصبغ الجلد','كشف الهاليدات'],
+['KMnO4','Potassium permanganate','برمنغنات البوتاسيوم','158.03','#6a1b7a','بلورات بنفسجية','مؤكسد قوي','معايرات الأكسدة والاختزال'],
+['Mg','Magnesium ribbon','شريط مغنيسيوم','24.31','#aab2b8','شريط فلزي','قابل للاشتعال','تفاعلات الفلز مع الحمض'],
+['MgO','Magnesium oxide','أكسيد المغنيسيوم','40.30','#f6f6f4','مسحوق أبيض','لا تستنشق المسحوق','أكسيد قاعدي'],
+['CaCO3','Calcium carbonate','كربونات الكالسيوم','100.09','#efede6','مسحوق','آمن','تفاعلات تطلق CO2'],
+['C2H5OH','Ethanol','إيثانول','46.07','#e8f4ea','سائل','سريع الاشتعال','مذيب'],
+['C20H14O4','Phenolphthalein','فينولفثالين','318.32','#f3a6d0','محلول بالإيثانول','قابل للاشتعال، ضار','كاشف: عديم اللون ← وردي (pH 8.2–10)']];
+/* [شكل, english, عربي, الاستخدام, الدقة / ملاحظة] */
+const GLASS=[
+['beaker','Beaker','بيكر','خلط وتسخين السوائل','تدريجه تقريبي ±5%، لا تقِس فيه بدقة'],
+['erlen','Erlenmeyer flask','دورق مخروطي','المعايرة والتحريك بدون طرطشة','تقريبي'],
+['volflask','Volumetric flask','دورق حجمي','تحضير محاليل بتركيز دقيق','علامة واحدة، دقة عالية جداً'],
+['cylinder','Graduated cylinder','مخبار مدرج','قياس حجم السوائل','متوسطة ±1%'],
+['burette','Burette','بيوريت','إضافة حجم متغير بدقة','±0.05 mL، اقرأ لمنزلتين'],
+['pipette','Volumetric pipette','ماصة حجمية','نقل حجم ثابت','±0.03 mL، لا تسحب بالفم'],
+['tube','Test tube','أنبوب اختبار','تفاعلات صغيرة','وجّه فوهته بعيداً عن الناس عند التسخين'],
+['round','Round-bottom flask','دورق مستدير القاع','التقطير والـ reflux','يحتاج حامل ومسخن'],
+['funnel','Funnel','قمع','الترشيح والصب','مع ورق ترشيح'],
+['watch','Watch glass','زجاجة ساعة','وزن المواد وتغطية البيكر','—'],
+['thermo','Thermometer','ميزان حرارة','قياس درجة الحرارة','لا تستخدمه للتحريك'],
+['hotplate','Hot plate / stirrer','هوت بليت','تسخين وتحريك','سطحه يبقى حاراً بعد الإطفاء'],
+['bunsen','Bunsen burner','موقد بنسن','لهب مكشوف','اللهب الأزرق هو الأسخن'],
+['balance','Analytical balance','ميزان تحليلي','وزن دقيق','±0.0001 g، سكّر الأبواب'],
+['calor','Coffee-cup calorimeter','مسعر كوب القهوة','قياس حرارة التفاعل عند ضغط ثابت','كوبين ستايروفوم وغطاء'],
+['crucible','Crucible','بوتقة','تسخين لدرجات عالية','امسكها بالملقط']];
+/* العناصر: الرمز:الاسم:الكتلة */
+const ELEMENTS='H:Hydrogen:1.008 He:Helium:4.0026 Li:Lithium:6.94 Be:Beryllium:9.0122 B:Boron:10.81 C:Carbon:12.011 N:Nitrogen:14.007 O:Oxygen:15.999 F:Fluorine:18.998 Ne:Neon:20.180 Na:Sodium:22.990 Mg:Magnesium:24.305 Al:Aluminium:26.982 Si:Silicon:28.085 P:Phosphorus:30.974 S:Sulfur:32.06 Cl:Chlorine:35.45 Ar:Argon:39.95 K:Potassium:39.098 Ca:Calcium:40.078 Sc:Scandium:44.956 Ti:Titanium:47.867 V:Vanadium:50.942 Cr:Chromium:51.996 Mn:Manganese:54.938 Fe:Iron:55.845 Co:Cobalt:58.933 Ni:Nickel:58.693 Cu:Copper:63.546 Zn:Zinc:65.38 Ga:Gallium:69.723 Ge:Germanium:72.630 As:Arsenic:74.922 Se:Selenium:78.971 Br:Bromine:79.904 Kr:Krypton:83.798 Rb:Rubidium:85.468 Sr:Strontium:87.62 Y:Yttrium:88.906 Zr:Zirconium:91.224 Nb:Niobium:92.906 Mo:Molybdenum:95.95 Tc:Technetium:[98] Ru:Ruthenium:101.07 Rh:Rhodium:102.91 Pd:Palladium:106.42 Ag:Silver:107.87 Cd:Cadmium:112.41 In:Indium:114.82 Sn:Tin:118.71 Sb:Antimony:121.76 Te:Tellurium:127.60 I:Iodine:126.90 Xe:Xenon:131.29 Cs:Caesium:132.91 Ba:Barium:137.33 La:Lanthanum:138.91 Ce:Cerium:140.12 Pr:Praseodymium:140.91 Nd:Neodymium:144.24 Pm:Promethium:[145] Sm:Samarium:150.36 Eu:Europium:151.96 Gd:Gadolinium:157.25 Tb:Terbium:158.93 Dy:Dysprosium:162.50 Ho:Holmium:164.93 Er:Erbium:167.26 Tm:Thulium:168.93 Yb:Ytterbium:173.05 Lu:Lutetium:174.97 Hf:Hafnium:178.49 Ta:Tantalum:180.95 W:Tungsten:183.84 Re:Rhenium:186.21 Os:Osmium:190.23 Ir:Iridium:192.22 Pt:Platinum:195.08 Au:Gold:196.97 Hg:Mercury:200.59 Tl:Thallium:204.38 Pb:Lead:207.2 Bi:Bismuth:208.98 Po:Polonium:[209] At:Astatine:[210] Rn:Radon:[222] Fr:Francium:[223] Ra:Radium:[226] Ac:Actinium:[227] Th:Thorium:232.04 Pa:Protactinium:231.04 U:Uranium:238.03 Np:Neptunium:[237] Pu:Plutonium:[244] Am:Americium:[243] Cm:Curium:[247] Bk:Berkelium:[247] Cf:Californium:[251] Es:Einsteinium:[252] Fm:Fermium:[257] Md:Mendelevium:[258] No:Nobelium:[259] Lr:Lawrencium:[266] Rf:Rutherfordium:[267] Db:Dubnium:[268] Sg:Seaborgium:[269] Bh:Bohrium:[270] Hs:Hassium:[269] Mt:Meitnerium:[278] Ds:Darmstadtium:[281] Rg:Roentgenium:[282] Cn:Copernicium:[285] Nh:Nihonium:[286] Fl:Flerovium:[289] Mc:Moscovium:[290] Lv:Livermorium:[293] Ts:Tennessine:[294] Og:Oganesson:[294]'.split(' ').map((s,i)=>{const[sym,name,mass]=s.split(':');return{z:i+1,sym,name,mass}});
+
+</script>
+<script>
+/* محاكاة كل تجربة */
+let timer=null;
+const stop=()=>{clearInterval(timer);timer=null};
+const run=(fn,ms=100)=>{stop();timer=setInterval(fn,ms)};
+const $=id=>document.getElementById(id);
+const noise=a=>(Math.random()-.5)*2*a;
+const svg=(inner,vb='0 0 400 360')=>`<svg viewBox="${vb}" role="img" aria-label="طاولة التجربة"><rect x="0" y="330" width="400" height="8" fill="#47575c"/>${inner}</svg>`;
+const gl='fill="none" stroke="#a9c9d2" stroke-width="3" stroke-linejoin="round"';
+const txt=(x,y,t,extra='')=>`<text x="${x}" y="${y}" fill="#e9f1f0" font-size="12" text-anchor="middle" font-family="monospace" ${extra}>${t}</text>`;
+const bubbles=(id,x,y,w,h,n=10)=>`<g id="${id}" opacity="0">${Array.from({length:n},(_,i)=>`<circle cx="${x+(i*37%w)}" cy="${y}" r="${2+i%3}" fill="#fff" opacity=".7"><animate attributeName="cy" values="${y};${y-h}" dur="${.7+(i%5)*.17}s" repeatCount="indefinite"/></circle>`).join('')}</g>`;
+const log=(cells)=>$('log').insertAdjacentHTML('beforeend','<tr>'+cells.map(c=>`<td><bdi>${c}</bdi></td>`).join('')+'</tr>');
+const head=cells=>`<table><thead><tr>${cells.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody id="log"></tbody></table>`;
+function curve(pts,xmax,ymin,ymax,xl='time'){const X=x=>34+x/xmax*356,Y=y=>110-(y-ymin)/(ymax-ymin)*100;
+ return `<svg viewBox="0 0 400 130" style="direction:ltr">${[ymin,(ymin+ymax)/2,ymax].map(v=>`<line x1="34" x2="390" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff22"/>${txt(18,Y(v)+4,+v.toFixed(1))}`).join('')}<polyline fill="none" stroke="#ff7bbd" stroke-width="2.5" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>${txt(212,127,xl)}</svg>`}
+
+const SIMS={
+titration(bench,panel){
+ const Ca=+(0.085+Math.random()*0.03).toFixed(4),Cb=0.1,Va=25;let V=0;
+ bench.innerHTML=svg(`<rect x="60" y="20" width="10" height="310" fill="#6d7d83"/><rect x="62" y="70" width="140" height="7" fill="#6d7d83"/>
+ <rect id="bl" x="190" y="30" width="18" height="170" fill="#7cc4e0" opacity=".55"/><path d="M188 15V200L196 214V232H202V214L210 200V15" ${gl}/>
+ ${[0,10,20,30,40,50].map(v=>`<line x1="188" x2="198" y1="${30+v*3.4}" y2="${30+v*3.4}" stroke="#a9c9d2"/>`+txt(176,34+v*3.4,v)).join('')}
+ <rect x="188" y="214" width="22" height="7" rx="3" fill="#e0559b"/><circle id="drop" cx="199" cy="238" r="4" fill="#bfe6f5" opacity="0"/>
+ <rect x="140" y="322" width="120" height="8" fill="#fff"/><path id="fl" d="" fill="#dceff5" opacity=".6"/><path d="M182 240V262L142 322H256L216 262V240" ${gl}/>`);
+ panel.innerHTML=`<div class="lcd"><span id="vol">0.00 mL</span><small>NaOH 0.1000 M</small></div>
+ <div class="row"><button data-v="0.05" class="go">نقطة</button><button data-v="0.5"><bdi>0.5 mL</bdi></button><button data-v="1"><bdi>1 mL</bdi></button><button data-v="5"><bdi>5 mL</bdi></button><button id="reset">إعادة</button></div>
+ <p id="msg">الدورق فيه 25.00 mL من HCl مجهول التركيز مع فينولفثالين.</p><div id="chart"></div>
+ <div class="row"><label for="ans">تركيز الحمض (M)</label><input id="ans" size="8" inputmode="decimal"><button id="check">تحقق</button></div><p id="res"></p>`;
+ const ph=v=>{const e=(Ca*Va-Cb*v)/(Va+v);return e>1e-7?-Math.log10(e):e<-1e-7?14+Math.log10(-e):7};
+ let pts=[[0,ph(0)]];
+ const draw=()=>{const p=ph(V),lvl=Math.min(V/25,1);$('vol').textContent=V.toFixed(2)+' mL';
+  $('bl').setAttribute('y',30+V*3.4);$('bl').setAttribute('height',Math.max(0,170-V*3.4));
+  const top=296-lvl*18,dx=(322-top)*40/60;
+  $('fl').setAttribute('d',`M${142+dx} ${top}L142 322H256L${256-dx} ${top}Z`);
+  $('fl').setAttribute('fill',p>10?'#d6157a':p>8.2?'#f59ccb':'#dceff5');
+  $('chart').innerHTML=curve(pts,50,0,14,'NaOH (mL) vs pH');};
+ panel.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const add=+b.dataset.v,was=V;V=Math.min(50,+(V+add).toFixed(2));
+  for(let i=1;i<=10;i++){const v=was+(V-was)*i/10;pts.push([v,ph(v)])}
+  $('drop').innerHTML='<animate attributeName="cy" from="236" to="296" dur=".35s" begin="indefinite"/><animate attributeName="opacity" values="1;1;0" dur=".35s" begin="indefinite"/>';
+  [...$('drop').children].forEach(a=>a.beginElement());draw();
+  const eq=Ca*Va/Cb,p=ph(V);
+  $('msg').textContent=p>10?'وردي غامق: تجاوزت نقطة النهاية.':p>8.2?'وردي فاتح ثابت: هاي نقطة النهاية. سجّل الحجم.':eq-V<2?'بلمع وردي وبيختفي مع التحريك، قرّبت. أضف نقطة نقطة.':'المحلول لسا عديم اللون.';});
+ $('reset').onclick=()=>SIMS.titration(bench,panel);
+ $('check').onclick=()=>{const a=parseFloat($('ans').value);if(!a){$('res').textContent='اكتب رقم أولاً.';return}
+  const er=Math.abs(a-Ca)/Ca*100;$('res').innerHTML=`القيمة الحقيقية <bdi>${Ca.toFixed(4)} M</bdi>، نسبة الخطأ <bdi>${er.toFixed(2)}%</bdi>`};
+ draw();
+},
+vapor(bench,panel){
+ const Ti=+(21.8+noise(.6)).toFixed(1),rise=38.7+noise(.8);
+ const beaker=(x,id,label,lvl)=>`<rect id="${id}" x="${x+3}" y="${270-lvl}" width="104" height="${lvl}" fill="#7cc4e0" opacity=".55"/><path d="M${x-4} 140L${x+2} 146V270H${x+108}V140" ${gl}/>${txt(x+55,130,label)}`;
+ bench.innerHTML=svg(`<rect x="25" y="272" width="350" height="12" rx="3" fill="#8b989d"/><rect id="glow" x="25" y="272" width="350" height="12" rx="3" fill="#ff5a2a" opacity="0"/><rect x="40" y="284" width="320" height="46" fill="#c9d2d4"/><circle cx="90" cy="307" r="11" fill="#333"/><circle id="led" cx="130" cy="307" r="5" fill="#555"/>
+ ${beaker(50,'w1','5.00 g',14)}${beaker(230,'w2','100.0 g',100)}${bubbles('bub',60,268,90,14)}
+ <g id="steam" opacity="0">${[75,105,135].map(x=>`<path d="M${x} 245q-14-18 0-36t0-36" fill="none" stroke="#fff" stroke-width="4" opacity=".4"><animate attributeName="opacity" values=".1;.5;.1" dur="1.4s" repeatCount="indefinite"/></path>`).join('')}</g>
+ <rect x="305" y="80" width="6" height="170" rx="3" fill="#eef"/><rect id="hg" x="306.5" y="220" width="3" height="28" fill="#e0334c"/>`);
+ panel.innerHTML=`<div class="lcd"><span id="t2">${Ti.toFixed(1)} °C</span><small>100 g beaker</small></div><div class="lcd" style="margin-top:6px"><span id="m1">5.00 g</span><small>water left</small></div>
+ <div class="row"><button class="go" id="start">شغّل السخان</button><button id="reset">إعادة</button></div><p id="msg">Ti = <bdi>${Ti} °C</bdi></p><div id="chart"></div><p id="res"></p>`;
+ let t=0,pts=[[0,Ti]];
+ $('start').onclick=()=>{$('start').disabled=true;$('glow').setAttribute('opacity',.55);$('led').setAttribute('fill','#ff3d3d');
+  run(()=>{t++;const f=Math.min(t/120,1),T=Ti+rise*f,boil=f>.18,left=boil?5*Math.max(0,1-(f-.18)/.82):5;
+   $('t2').textContent=T.toFixed(1)+' °C';$('m1').textContent=left.toFixed(2)+' g';
+   $('w1').setAttribute('height',14*left/5);$('w1').setAttribute('y',270-14*left/5);
+   $('bub').setAttribute('opacity',boil&&f<1?1:0);$('steam').setAttribute('opacity',boil&&f<1?1:0);
+   $('hg').setAttribute('y',248-T*1.4);$('hg').setAttribute('height',T*1.4);
+   $('msg').textContent=boil?'البيكر الصغير بيغلي على 100 °C وبيتبخر.':'المي في البيكرين بتسخن.';
+   if(t%6==0){pts.push([t,T]);$('chart').innerHTML=curve(pts,120,20,65)}
+   if(f>=1){stop();$('glow').setAttribute('opacity',0);$('led').setAttribute('fill','#555');
+    const dT=+(T.toFixed(1))-Ti,q=100*4.184*dT/1000,n=5/18.02,H=q/n;
+    $('msg').textContent='تبخر كل المي من البيكر الصغير. الحسابات:';
+    $('res').innerHTML=`<bdi>ΔT = ${dT.toFixed(1)} °C</bdi><br><bdi>q = ${q.toFixed(2)} kJ</bdi><br><bdi>n = ${n.toFixed(4)} mol</bdi><br><bdi>ΔHvap = ${H.toFixed(1)} kJ/mol</bdi><br><bdi>error = ${((H-40.7)/40.7*100).toFixed(0)}% (vs 40.7)</bdi>`}
+  })};
+ $('reset').onclick=()=>{stop();SIMS.vapor(bench,panel)};
+},
+formation(bench,panel){
+ const R={mg:{f:'Mg',M:24.31,m:.25,H:-462,gas:1},mgo:{f:'MgO',M:40.30,m:1.0,H:-150}};const done={};
+ bench.innerHTML=svg(`<path d="M120 130L140 325H260L280 130Z" fill="#eef1f0"/><path d="M132 145L150 315H250L268 145Z" fill="#344246"/>
+ <path id="liq" d="M139 215L150 315H250L261 215Z" fill="#9fd4e8" opacity=".55"/>${bubbles('bub',155,310,90,90,16)}
+ <g id="solid" opacity="0"><rect x="180" y="304" width="40" height="8" rx="2" fill="#c8cfd3"/></g>
+ <rect x="112" y="114" width="176" height="18" rx="4" fill="#d5dcda"/><rect x="226" y="40" width="7" height="240" rx="3" fill="#eef"/><rect id="hg" x="228" y="214" width="3" height="60" fill="#e0334c"/><rect x="168" y="60" width="5" height="240" fill="#a9c9d2"/>`);
+ panel.innerHTML=`<div class="lcd"><span id="T">22.0 °C</span><small>100 mL HCl 1.0 M</small></div>
+ <div class="row"><button class="go" data-r="mg">أضف 0.250 g Mg</button><button class="go" data-r="mgo">أضف 1.000 g MgO</button></div><p id="msg">اختر التفاعل. لازم تعمل الاثنين.</p>
+ <div id="chart"></div>${head(['المادة','Ti','Tf','ΔH kJ/mol'])}<p id="res"></p>`;
+ const btns=[...panel.querySelectorAll('[data-r]')];
+ btns.forEach(b=>b.onclick=()=>{const r=R[b.dataset.r],Ti=+(22+noise(.3)).toFixed(1),n=r.m/r.M,dT=n*-r.H*1000/(100*4.184)*(1+noise(.015));let t=0,pts=[[0,Ti]];
+  btns.forEach(x=>x.disabled=true);$('solid').setAttribute('opacity',1);$('bub').setAttribute('opacity',r.gas?1:0);
+  $('msg').textContent=r.gas?'فقاعات H₂ طالعة والمغنيسيوم بيذوب.':'المسحوق بيذوب بدون غاز.';
+  run(()=>{t++;const T=Ti+dT*(1-Math.exp(-t/12))/(1-Math.exp(-5));$('T').textContent=T.toFixed(1)+' °C';
+   $('solid').setAttribute('opacity',Math.max(0,1-t/55));$('hg').setAttribute('y',274-T*2.7);$('hg').setAttribute('height',T*2.7);
+   pts.push([t,T]);if(t%3==0)$('chart').innerHTML=curve(pts,60,20,36);
+   if(t>=60){stop();$('bub').setAttribute('opacity',0);const Tf=+T.toFixed(1),H=-(100*4.184*(Tf-Ti)/1000)/n;
+    log([r.f,Ti.toFixed(1),Tf.toFixed(1),H.toFixed(1)]);done[r.f]=H;btns.forEach(x=>x.disabled=false);$('msg').textContent='خلص التفاعل.';
+    if(done.Mg&&done.MgO){const Hf=done.Mg-done.MgO-285.8;$('res').innerHTML=`<bdi>ΔHf = (${done.Mg.toFixed(1)}) − (${done.MgO.toFixed(1)}) + (−285.8) = ${Hf.toFixed(1)} kJ/mol</bdi><br>القيمة المرجعية <bdi>−601.6</bdi>، الخطأ <bdi>${(Math.abs(Hf+601.6)/6.016).toFixed(1)}%</bdi>`}}
+  },80)});
+},
+vanthoff(bench,panel){
+ const S={water:{n:'ماء نقي',i:0,g:'—'},sucrose:{n:'سكروز',i:1.0,g:'17.12 g'},nacl:{n:'NaCl',i:1.85,g:'2.92 g'},unk:{n:'مجهول',i:2.65,g:'unknown'}};
+ bench.innerHTML=svg(`<rect x="103" y="170" width="194" height="157" fill="#6fb5d6" opacity=".3"/>${Array.from({length:22},(_,i)=>`<rect x="${108+(i*53%160)}" y="${175+(i*31%125)}" width="24" height="20" rx="4" fill="#dff3fb" opacity=".45" transform="rotate(${i*23%40-20} ${120+(i*53%160)} ${185+(i*31%125)})"/>`).join('')}
+ <path d="M95 150L102 156V328H298V150" ${gl}/><path id="liq" d="M178 150H222V280a22 22 0 0 1-44 0Z" fill="#9fd4e8" opacity=".75"/><path d="M176 70V280a24 24 0 0 0 48 0V70" ${gl}/>
+ <rect x="197" y="30" width="6" height="250" rx="3" fill="#eef"/>${txt(200,350,'ice + rock salt  −12 °C')}`);
+ panel.innerHTML=`<div class="lcd"><span id="T">20.00 °C</span><small id="state">liquid</small></div>
+ <div class="row"><select id="sol" aria-label="المذاب">${Object.entries(S).map(([k,v])=>`<option value="${k}">${v.n} (${v.g})</option>`).join('')}</select><button class="go" id="start">ابدأ التبريد</button></div>
+ <p id="msg">كل محلول: 0.500 mol مذاب لكل kg ماء، في 100 g ماء.</p><div id="chart"></div>${head(['العينة','Tf °C','ΔTf','i'])}<p class="mute">i = ΔTf / (1.86 × 0.500)</p>`;
+ let Tw=null;
+ $('start').onclick=()=>{const s=S[$('sol').value],Tf=-s.i*1.86*.5+noise(.03);let t=0,T=20,phase=0,pts=[[0,T]];$('start').disabled=true;
+  $('liq').setAttribute('fill','#9fd4e8');
+  run(()=>{t++;
+   if(phase==0){T+=(-12-T)*.045;if(T<Tf-1.3)phase=1}
+   else if(phase==1){T+=.35;if(T>=Tf){T=Tf;phase=2;t=Math.max(t,0)}}
+   else T=T-(s.i?.004:0)+noise(.004);
+   if(phase>0)$('liq').setAttribute('fill','#e8f6fc');
+   $('T').textContent=T.toFixed(2)+' °C';$('state').textContent=phase==0?(T<Tf?'supercooled':'liquid'):'solid + liquid';
+   pts.push([t,T]);$('chart').innerHTML=curve(pts,130,-5,20);
+   if(t>=130){stop();$('start').disabled=false;const m=+Tf.toFixed(2);if(!s.i)Tw=m;const d=(Tw??0)-m;
+    log([$('sol').value,m.toFixed(2),s.i?d.toFixed(2):'—',s.i?(d/.93).toFixed(2):'—']);$('msg').textContent='سجّلنا الهضبة (plateau). جرّب عينة ثانية.'}
+  },70)};
+},
+flame(bench,panel){
+ const F=[['LiCl','قرمزي','#e0113f'],['NaCl','أصفر برتقالي قوي','#ffb300'],['KCl','ليلكي (بنفسجي فاتح)','#b58cff'],['CaCl2','أحمر برتقالي','#ff6a2a'],['SrCl2','أحمر','#ff1f1f'],['BaCl2','أخضر تفاحي','#9be04a'],['CuSO4','أخضر مزرق','#16d3a0']];
+ bench.innerHTML=svg(`<rect x="165" y="312" width="70" height="18" rx="3" fill="#8b989d"/><rect x="188" y="220" width="24" height="94" fill="#b9c3c6"/><circle cx="200" cy="285" r="6" fill="#333"/>
+ <path id="outer" d="M200 90C160 160 170 200 188 220H212C230 200 240 160 200 90Z" fill="#3f7bff" opacity=".55"><animateTransform attributeName="transform" type="translate" values="0 0;2 -3;-2 1;0 0" dur=".5s" repeatCount="indefinite"/></path>
+ <path d="M200 165C185 190 188 210 192 220H208C212 210 215 190 200 165Z" fill="#8fd0ff" opacity=".9"/><g id="wire" transform="translate(90 40)"><line x1="205" y1="150" x2="300" y2="110" stroke="#c8cfd3" stroke-width="3"/><circle cx="200" cy="152" r="6" fill="none" stroke="#c8cfd3" stroke-width="3"/></g>`);
+ let unk=null;
+ panel.innerHTML=`<p>اغمس السلك بعينة وشوف لون اللهب.</p><div class="row">${F.map((f,i)=>`<button data-i="${i}"><bdi>${f[0]}</bdi></button>`).join('')}<button class="go" id="unk">عينة مجهولة</button></div><p id="msg"></p>
+ <div class="row" id="guess" hidden><select id="g" aria-label="تخمينك">${F.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('')}</select><button id="chk">هذا تخميني</button></div>`;
+ const burn=i=>{$('outer').setAttribute('fill',F[i][2]);$('outer').setAttribute('opacity',.9);$('wire').setAttribute('transform','translate(0 0)')};
+ panel.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;unk=null;$('guess').hidden=true;burn(i);$('msg').innerHTML=`<bdi>${F[i][0]}</bdi>: ${F[i][1]}`});
+ $('unk').onclick=()=>{unk=Math.floor(Math.random()*F.length);burn(unk);$('guess').hidden=false;$('msg').textContent='شو المادة؟'};
+ $('chk').onclick=()=>{$('msg').innerHTML=+$('g').value===unk?`صح، هاي <bdi>${F[unk][0]}</bdi>.`:'مش هي، دقق باللون وجرّب مرة ثانية.'};
+}};
+
+</script>
+<script>
+const main=$('main');
+const ico=k=>{const p={
+beaker:'M10 8l4 3v41h32V8M14 34h32',erlen:'M24 6v14L10 52h40L36 20V6M17 38h26',volflask:'M27 4v26C8 36 10 54 18 55h24c8-1 10-19-9-25V4M25 18h10',
+cylinder:'M23 5v48h14V5M16 55h28M23 15h7M23 24h7M23 33h7M23 42h7',burette:'M26 3v40l3 5v9h2v-9l3-5V3M26 14h4M26 24h4M26 34h4M22 48h16',pipette:'M29 3v18q-7 4-7 10t7 10l1 16 1-16q7-4 7-10t-7-10V3',
+tube:'M22 6v42a8 8 0 0016 0V6M22 32h16',round:'M25 5v19a16 16 0 1010 0V5',funnel:'M10 12h40L33 34v22l-6-4V34z',watch:'M8 28q22 18 44 0M8 28q22 7 44 0',
+thermo:'M27 6a3 3 0 016 0v36a8 8 0 11-6 0zM30 22v26',hotplate:'M8 24h44M12 28h36v22H12zM20 39a3 3 0 106 0 3 3 0 10-6 0M34 39h9',bunsen:'M18 55h24M26 55V28h8v27M30 6q-10 12-3 20h6q7-8-3-20',
+balance:'M8 54h44V42H8zM18 42V10h24v32M22 36h16M24 48h12',calor:'M16 16l5 40h18l5-40M13 16h34M36 4v36',crucible:'M16 20l6 32h16l6-32zM12 20h36M26 14h8'};
+ return `<svg width="60" height="60" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="${p[k]}"/></svg>`};
+const bottle=c=>`<svg width="46" height="70" viewBox="0 0 46 70" aria-hidden="true"><rect x="14" y="2" width="18" height="10" rx="2" fill="#38474c"/><path d="M15 12h16v6l11 10v40H4V28l11-10z" fill="${c}" stroke="#7f969b" stroke-width="2"/><rect x="8" y="40" width="30" height="16" fill="#fff" stroke="#b8246f"/></svg>`;
+const sub=f=>`<bdi>${f.replace(/\d+/g,'<sub>$&</sub>')}</bdi>`;
+const list=(a,t='ul')=>`<${t}>${a.map(x=>`<li>${x}</li>`).join('')}</${t}>`;
+const search=(items,card,key)=>{const draw=q=>$('res-grid').innerHTML=items.filter(x=>key(x).toLowerCase().includes(q.toLowerCase())).map(card).join('')||'<p>ما في نتائج.</p>';
+ $('q').oninput=e=>draw(e.target.value);draw('')};
+
+const pages={
+home(){main.innerHTML=`<h1>ادخل المختبر واختار تجربتك</h1><p class="mute">كل تجربة فيها طاولة تفاعلية، شرح سريع، أهم النقاط، شو بصير فعلياً، الخطوات والحسابات.</p>
+ <div class="grid">${EXPERIMENTS.map(e=>`<a class="card" href="#exp-${e.id}"><div class="tag">${e.code}</div><h3>${e.title}</h3><p class="mute"><bdi>${e.en}</bdi></p><p>${e.about}</p></a>`).join('')}</div>`},
+chemicals(){main.innerHTML=`<h1>رف المواد</h1><div class="row"><input id="q" aria-label="بحث" placeholder="ابحث بالاسم أو الصيغة"></div><div class="grid" id="res-grid"></div>`;
+ search(CHEMICALS,c=>`<div class="card bottle">${bottle(c[4])}<div style="min-width:0"><h3>${sub(c[0])} · ${c[2]}</h3><p class="mute"><bdi>${c[1]}</bdi><br>${c[5]} · <bdi>${c[3]} g/mol</bdi></p><p>${c[7]}</p><p class="safe">${c[6]}</p></div></div>`,c=>c.slice(0,3).join(' '))},
+glassware(){main.innerHTML=`<h1>الزجاجيات والأجهزة</h1><div class="row"><input id="q" aria-label="بحث" placeholder="ابحث عن أداة"></div><div class="grid" id="res-grid"></div>`;
+ search(GLASS,g=>`<div class="card gw">${ico(g[0])}<h3>${g[2]}</h3><p class="mute"><bdi>${g[1]}</bdi></p><p>${g[3]}</p><p class="safe">${g[4]}</p></div>`,g=>g[1]+' '+g[2])},
+safety(){main.innerHTML=`<h1>قواعد السلامة</h1><div class="card">${list(['نظارات ولاب كوت وحذاء مغلق طول الوقت.','ممنوع الأكل والشرب.','أضف الحمض إلى الماء، وليس العكس.','المواد المتطايرة والغازات داخل الهود.','ما ترجّع المادة الزايدة للقنينة الأصلية.','عند انسكاب على الجلد: ماء جاري 15 دقيقة وبلّغ المشرف.','اعرف مكان غسّالة العيون والدش وطفاية الحريق.'])}</div>`},
+elements(){
+ const G=[['فلزات قلوية','#e85d5d',[3,11,19,37,55,87]],['قلوية ترابية','#f0a040',[4,12,20,38,56,88]],['لانثانيدات','#c97bd1',null],['أكتينيدات','#e07aa0',null],['أشباه فلزات','#5fae8a',[5,14,32,33,51,52]],['لافلزات','#58b8d8',[1,6,7,8,15,16,34]],['هالوجينات','#d6c33c',[9,17,35,53,85,117]],['غازات نبيلة','#8c84e8',[2,10,18,36,54,86,118]],['فلزات انتقالية','#6c93c9',null],['فلزات أخرى','#98a4a8',null]];
+ const cat=z=>{if(z>=57&&z<=71)return 2;if(z>=89&&z<=103)return 3;const i=G.findIndex(g=>g[2]?.includes(z));if(i>=0)return i;return (z>=21&&z<=30)||(z>=39&&z<=48)||(z>=72&&z<=80)||(z>=104&&z<=112)?8:9};
+ const pos=z=>{if(z==1)return[1,1];if(z==2)return[1,18];if(z>=57&&z<=71)return[9,z-54];if(z>=89&&z<=103)return[10,z-86];
+  const starts=[3,11,19,37,55,87];let p=starts.filter(s=>z>=s).length-1,o=z-starts[p];
+  if(p<2)return[p+2,o<2?o+1:o+11];if(p<4)return[p+2,o+1];return[p+2,o<2?o+1:o-13]};
+ const ORD=[['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',2],['3d',10],['4p',6],['5s',2],['4d',10],['5p',6],['6s',2],['4f',14],['5d',10],['6p',6],['7s',2],['5f',14],['6d',10],['7p',6]];
+ const EX={24:'[Ar] 3d5 4s1',29:'[Ar] 3d10 4s1',41:'[Kr] 4d4 5s1',42:'[Kr] 4d5 5s1',44:'[Kr] 4d7 5s1',45:'[Kr] 4d8 5s1',46:'[Kr] 4d10',47:'[Kr] 4d10 5s1',57:'[Xe] 5d1 6s2',58:'[Xe] 4f1 5d1 6s2',64:'[Xe] 4f7 5d1 6s2',78:'[Xe] 4f14 5d9 6s1',79:'[Xe] 4f14 5d10 6s1',89:'[Rn] 6d1 7s2',90:'[Rn] 6d2 7s2',91:'[Rn] 5f2 6d1 7s2',92:'[Rn] 5f3 6d1 7s2',93:'[Rn] 5f4 6d1 7s2',96:'[Rn] 5f7 6d1 7s2',103:'[Rn] 5f14 7s2 7p1'};
+ const conf=z=>{if(EX[z])return EX[z];const core=[[86,'Rn'],[54,'Xe'],[36,'Kr'],[18,'Ar'],[10,'Ne'],[2,'He']].find(c=>z>c[0]);let left=z,used=0;const out=[];
+  for(const[o,n]of ORD){if(!left)break;const k=Math.min(n,left);left-=k;if(core&&used<core[0]){used+=k;continue}out.push(o+k)}
+  out.sort((a,b)=>a[0]-b[0]||'spdf'.indexOf(a[1])-'spdf'.indexOf(b[1]));return(core?`[${core[1]}] `:'')+out.join(' ')};
+ main.innerHTML=`<h1>الجدول الدوري</h1><div class="row"><input id="q" aria-label="بحث" placeholder="رمز، اسم أو رقم ذري"></div>
+ <div class="card" id="det" aria-live="polite"></div><div class="ptwrap" style="margin-top:12px"><div class="pt">${ELEMENTS.map(e=>{const[r,c]=pos(e.z);return`<button class="el" data-z="${e.z}" style="grid-row:${r};grid-column:${c};--c:${G[cat(e.z)][1]}"><small>${e.z}</small>${e.sym}</button>`}).join('')}</div></div>
+ <div class="row">${G.map(g=>`<span><span style="display:inline-block;width:10px;height:10px;background:${g[1]}"></span> ${g[0]}</span>`).join('')}</div>`;
+ const els=[...main.querySelectorAll('.el')];
+ const show=z=>{const e=ELEMENTS[z-1];els.forEach(b=>b.classList.toggle('sel',+b.dataset.z===z));
+  $('det').innerHTML=`<h3><bdi>${e.sym} · ${e.name}</bdi></h3><p>العدد الذري <bdi>${e.z}</bdi> · الكتلة الذرية <bdi>${e.mass}</bdi> · ${G[cat(z)][0]}</p><p><bdi>${conf(z).replace(/([spdf])(\d+)/g,'$1<sup>$2</sup>')}</bdi></p>`};
+ els.forEach(b=>b.onclick=()=>show(+b.dataset.z));
+ $('q').oninput=ev=>{const q=ev.target.value.trim().toLowerCase();els.forEach(b=>{const e=ELEMENTS[b.dataset.z-1];b.classList.toggle('dim',!!q&&!(e.sym.toLowerCase()===q||e.name.toLowerCase().startsWith(q)||String(e.z)===q))})};
+ show(12);
+}};
+
+function experiment(e){
+ main.innerHTML=`<div class="tag">${e.code}</div><h1>${e.title}</h1><p class="mute"><bdi>${e.en}</bdi></p><p>${e.about}</p>
+ <div class="bench"><div id="stage"></div><div class="panel" id="panel"></div></div>
+ <h2>افهم التجربة</h2><div class="info">
+ <div class="card"><h3>أهم النقاط</h3>${list(e.keys)}</div>
+ <div class="card"><h3>شو بصير فعلياً</h3><p>${e.happens}</p>${e.eq.map(q=>`<div class="eq">${q}</div>`).join('')}</div>
+ <div class="card"><h3>خطوات العمل</h3>${list(e.steps,'ol')}</div>
+ <div class="card"><h3>الأدوات والمواد</h3><p>${e.tools.join('، ')}</p><p>${e.chems.map(sub).join('، ')}</p><p class="safe">${e.safety}</p></div></div>`;
+ SIMS[e.id]($('stage'),$('panel'));
+}
+function route(){stop();const h=location.hash.slice(1)||'home';const e=EXPERIMENTS.find(x=>'exp-'+x.id===h);
+ if(e)experiment(e);else(pages[h]||pages.home)();
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+(e?'home':pages[h]?h:'home')));scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+</script>
+
+</body></html>
